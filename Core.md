@@ -65,3 +65,77 @@ $.TableEdid.plugin.newProperty = 'some';
 - **plugin** - содержит свойства и методы, которые будут унаследованы всеми экземплярами `$.fn.tableEdid` (прототип).
 - **callbacks** - содержит отложенные функции, которые будут вызваны в определенный момент всеми экземплярами `$.fn.tableEdid`.
 - **init** - содержит функции, которые будут вызваны всеми экземплярами `$.fn.tableEdid` в момент инсталляции.
+
+И тут я полагаю у любого возникает целый ряд вопросов по поводу того, как это все устроено? И самый главный вопрос как этим пользоваться? Я попытаюсь ответить на все по порядку.
+
+Из беглого осмотра кода [ядра](https://github.com/AntonRzevskiy/TableEdit/blob/master/js/core.js) видно, что для каждого из свойств есть свои предопределенные методы. О них сейчас и пойдет речь.
+
+### Методы свойства "init"
+```javascript
+_init: {
+    value: []
+},
+
+init: {
+    get: function() {
+        return this._init;
+    },
+    set: function( fName ) {
+        if( typeof fName == 'function' || this.plugin[fName] && typeof this.plugin[ fName ] == 'function' ) {
+            this._init.push(fName);
+        }
+        else if( Array.isArray(fName) && fName.length > 1 && typeof fName[0] == 'function' || Array.isArray(fName) && fName.length > 1 && this.plugin[ fName[0] ] && typeof this.plugin[ fName[0] ] == 'function' ) {
+            this._init.splice( fName[1], 0, fName[0] );
+        }
+    }
+}
+```
+Первое что бросается в глаза это то, что свойство хранилище `_init` это массив, а сеттер открытого свойства `init` имеет два подозрительно сложных условия.
+
+Первая условная конструкция проверяет является ли добавляемое какой нибудь функцией или методом объекта `plugin` и если да то добавляет эту функцию в массив. Просто не правда ли? Это значит, что мы можем использовать следующий код:
+```javascript
+$.TableEdid.plugin = {
+    newMethod: function() {
+        console.log( this.newProperty );
+    },
+    newProperty: 'some'
+};
+
+$.TableEdid.init = 'newMethod';
+```
+или:
+```javascript
+$.TableEdid.plugin = {
+    newProperty: 'some'
+};
+
+$.TableEdid.init = function() {
+    console.log( this.newProperty );
+};
+```
+Хочу обратить внимание, что контекстом является объект `$.TableEdid.plugin`, пока не будем вдаваться в подробности, а просто скажу, что это основной контекст выполнения! Перейдем ко второй условной конструкции, которая выглядит более впечатляюще. Её задача состоит в том, что бы проверить является ли, передаваемое массивом по крайней мере из двух элементов и первый элемент должен быть функцией или методом объекта `$.TableEdid.plugin`. Зачем это? Рассмотрим следующий код:
+```javascript
+$.TableEdid.plugin = {
+    methodFoo: function() {
+        console.log( this.property);
+    },
+    property: 'some'
+};
+
+$.TableEdid.init = 'methodFoo';
+
+$.TableEdid.plugin = {
+    methodBar: function() {
+        this.property = 'some new';
+    }
+};
+
+$.TableEdid.init = 'methodBar';
+```
+Массив `$.TableEdid.init` выглядит сейчас так - `['methodFoo','methodBar']`. И тут мы понимаем, что неплохо бы было свойство `property` скопировать в свойство `oldProperty` до перезаписи. Конечно можно переписать код, но мы можем поступить иначе:
+```javascript
+$.TableEdid.init = [function() {
+    this.oldProperty = this.property;
+},1];
+```
+И теперь массив `$.TableEdid.init` будет выглядеть следующим образом - `['methodFoo',function(),'methodBar']`, что обеспечит копирование свойства до его перезаписи. Изящно не правда ли?
