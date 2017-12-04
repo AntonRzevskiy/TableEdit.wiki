@@ -27,24 +27,24 @@ $.fn.tableEdid = function( options ) {};
 
 Защищенные свойства в объект добавляются попарно. Одно свойство для хранения, другое для добавления и получения из свойства хранилища (инкапсуляция). Наглядный пример:
 ```javascript
-    Object.defineProperties($.TableEdid, {
+Object.defineProperties($.TableEdid, {
 
-        _plugin: {
-            value: {}
+    _plugin: {
+        value: {}
+    },
+
+    plugin: {
+        get: function() {
+            return this._plugin;
         },
-
-        plugin: {
-            get: function() {
-                return this._plugin;
-            },
-            set: function( newSettings ) {
-                if ( newSettings instanceof Object ) {
-                    $.extend(true, this._plugin, newSettings);
-                }
+        set: function( newSettings ) {
+            if ( newSettings instanceof Object ) {
+                $.extend(true, this._plugin, newSettings);
             }
-        },
+        }
+    },
 
-    });
+});
 ```
 Из кода видно, что `$.TableEdid.plugin` вернет объект `$.TableEdid._plugin` а, добавить новое свойство или метод в объект можно без особого труда:
 ```javascript
@@ -139,3 +139,23 @@ $.TableEdid.init = [function() {
 },1];
 ```
 Вторым индексом устанавливается приоритет выполнения функции, чем больше будет число тем меньше приоритет. И теперь, массив `$.TableEdid.init` будет выглядеть следующим образом - `['methodFoo',function(),'methodBar']`, что обеспечит копирование свойства до его перезаписи. Изящно не правда ли?
+
+### Предустановленные методы объекта "plugin"
+
+```javascript
+doAction: function( name, args, context ) {
+    var callbacks = $.TableEdid.callbacks;
+    if( callbacks[name] && callbacks[name].length ) {
+    for(var i = 0; i < callbacks[name].length; i++ ) {
+        var fn = callbacks[name][i],
+            res = fn.apply((context || this),[args,callbacks[name],i,name]);
+            if(!res) break;
+        }
+    }
+},
+```
+**doAction** - выполняет поиск в объекте `$.TableEdid.callbacks` по параметру `name`. Сам объект `callbacks` будет рассмотрен позже, скажу лишь, что `$.TableEdid.callbacks` это объект внутри которого хранятся массивы, внутри которых находятся функции. Основной задачей метода `doAction` можно считать выполнение функций из массива `$.TableEdid.callbacks[name]` с передачей для них определенных аргументов. Второстепенная задача проверить результат выполненной функции, и в случае ошибки остановить выполнение последующих функций. 
+
+Функция `doAction` принимает три аргумента: _имя искомой функции_, _аргументы для искомой функции_ и _контекст выполнения для найденной функции_. Поскольку `doAction` вызывает другую функцию, для нее передаются аргументы: _аргументы_, _ссылка на массив_ `$.TableEdid.callbacks[name]`, _приоритет выполняемой функции_ и сам _параметр_ `name`.
+
+Когда это будет полезно?
