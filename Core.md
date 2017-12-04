@@ -162,8 +162,19 @@ doAction: function( name, args, context ) {
 ```javascript
 $.TableEdid.plugin = {
     _methodFoo: function() {
-        console.log( this.property);
+        var tmp = {
+            'property': this.property
+        };
+        this.doAction('methodFooBefore', tmp);
+        console.log(tmp.property); // some
     },
     property: 'some'
 };
 ```
+В коде выше в методе `_methodFoo`создается закрытый объект `tmp` со свойством `property` в которое копируется значение свойства из объекта `plugin`. Затем, происходит вызов метода `doAction` в который по ссылке передается объект `tmp`. Пока ничего интересного, в консоль будет напечатана строка `some`. Теперь добавим новый код:
+```javascript
+$.TableEdid.callbacks.methodFooBefore = function(obj) {
+    obj.property = 'awesome';
+};
+```
+Поскольку объекты в яваскрипте имеют ссылочный тип, объект `tmp` успешно изменяется функцией обратного вызова и теперь `console.log(tmp.property)` выведет **awesome**. Минусом такого поведения может быть сложно-запутанный код, поведение которого отследить будет очень сложно.
