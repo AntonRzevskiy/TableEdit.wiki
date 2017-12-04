@@ -141,7 +141,7 @@ $.TableEdid.init = [function() {
 Вторым индексом устанавливается приоритет выполнения функции, чем больше будет число тем меньше приоритет. И теперь, массив `$.TableEdid.init` будет выглядеть следующим образом - `['methodFoo',function(),'methodBar']`, что обеспечит копирование свойства до его перезаписи. Изящно не правда ли?
 
 ### Предустановленные методы объекта "plugin"
-
+#### doAction:
 ```javascript
 doAction: function( name, args, context ) {
     var callbacks = $.TableEdid.callbacks;
@@ -178,3 +178,20 @@ $.TableEdid.callbacks.methodFooBefore = function(obj) {
 };
 ```
 Поскольку объекты в яваскрипте имеют ссылочный тип, объект `tmp` успешно изменяется функцией обратного вызова и теперь `console.log(tmp.property)` выведет **awesome**. Минусом такого поведения может быть сложно-запутанный код, поведение которого отследить будет очень сложно.
+
+#### init:
+```javascript
+init: function( selector ) {
+    var arrInit = $.TableEdid.init;
+    if( arrInit.length ) {
+        for(var i = 0; i < arrInit.length; i++ ) {
+            try {
+                this[ arrInit[ i ] ].apply(this,[selector,arrInit,i]);
+            } catch (e) {
+                arrInit[ i ].apply(this,[selector,arrInit,i]);
+            }
+        }
+    }
+}
+```
+**init** - инициализирует работу плагина, можно сказать, что с него начинается работа. Метод подгружает массив `$.TableEdid.init`, о котором говорилось выше и поочередно вызывает функции находящиеся в нем. Контекст выполнения для функций устанавливается объект `$.TableEdid.plugin`, также передаются три аргумента - _селектор_ (контекст вызова функции `$.fn.tableEdid`), _ссылка на массив_ `$.TableEdid.init` и _индекс_ приоритета.
