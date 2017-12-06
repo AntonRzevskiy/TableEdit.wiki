@@ -1,3 +1,5 @@
+Эта статья посвящена детальному описанию возможностей ядра плагина `TableEdid` в свободной форме изложения.
+
 # Ядро плагина.
 Перед тем как использовать то, что используется я просмотрел если не все то почти все известные паттерны для создания конструктора. Поскольку плагин использует jQuery, мне не хотелось писать сложный код, который поймут только матерые программисты. С другой стороны мне хотелось оставить как можно больше простора для творчества. Так родился этот франкенштейн. Другими словами можно сказать, что ядро построено на паттерне "Паразитный Защищенный Конструктор".
 ## Теперь к делу
@@ -194,4 +196,87 @@ init: function( selector ) {
     }
 }
 ```
-**init** - инициализирует работу плагина, можно сказать, что с него начинается работа. Метод подгружает массив `$.TableEdid.init`, о котором говорилось выше и поочередно вызывает функции находящиеся в нем. Контекст выполнения для функций устанавливается объект `$.TableEdid.plugin`, также передаются три аргумента - _селектор_ (контекст вызова функции `$.fn.tableEdid`), _ссылка на массив_ `$.TableEdid.init` и _индекс_ приоритета.
+**init** - инициализирует работу плагина, можно сказать, что с него начинается работа. Метод подгружает массив `$.TableEdid.init`, о котором говорилось выше и поочередно вызывает функции находящиеся в нем. Контекстом выполнения для функций устанавливается объект `$.TableEdid.plugin`, также передаются три аргумента - _селектор_ (контекст вызова функции `$.fn.tableEdid`), _ссылка на массив_ `$.TableEdid.init` и _индекс_ приоритета.
+
+### Предустановленные методы объекта "callbacks"
+Объект **callbacks** имеет один предустановленный метод **refresh**, который обходит объект переданный в вызов функции или `$.TableEdid.plugin` для установки возможных колбеков.
+#### refresh:
+```javascript
+refresh: function( object ) {
+    var obj = object || $.TableEdid.plugin;
+    for( var method in obj ) {
+        if( method.charAt(0) == '_' && typeof obj[method] == 'function' ) {
+            if(! $.TableEdid.callbacks[method + 'Before'] ) {
+                (function( method ) {
+                    Object.defineProperty($.TableEdid.callbacks, method + 'Before', {
+                        value: []
+                    });
+                })(method);
+            }
+            if(! $.TableEdid.callbacks[method.substring(1) + 'Before'] ) {
+                (function( method ) {
+                    Object.defineProperty($.TableEdid.callbacks, method.substring(1) + 'Before', {
+                        get: function() {
+                            return this[method + 'Before'];
+                        },
+                        set: function( callback ) {
+                            if( typeof callback == 'function' ) {
+                                this[method + 'Before'].push(callback);
+                            }
+                            else if( Array.isArray(callback) && callback.length > 1 && typeof callback[0] == 'function' ) {
+                                this[method + 'Before'].splice( callback[1], 0, callback[0] );
+                            }
+                        }
+                    });
+                })(method);
+            }
+            if(! $.TableEdid.callbacks[method + 'After'] ) {
+                (function( method ) {
+                    Object.defineProperty($.TableEdid.callbacks, method + 'After', {
+                        value: []
+                    });
+                })(method);
+            }
+            if(! $.TableEdid.callbacks[method.substring(1) + 'After'] ) {
+                (function( method ) {
+                    Object.defineProperty($.TableEdid.callbacks, method.substring(1) + 'After', {
+                        get: function() {
+                            return this[method + 'After'];
+                        },
+                        set: function( callback ) {
+                            if( typeof callback == 'function' ) {
+                                this[method + 'After'].push(callback);
+                            }
+                            else if( Array.isArray(callback) && callback.length > 1 && typeof callback[0] == 'function' ) {
+                                this[method + 'After'].splice( callback[1], 0, callback[0] );
+                            }
+                        }
+                    });
+                })(method);
+            }
+        }
+    }
+}
+```
+Метод **refresh** пытается обнаружить недостающие колбеки среди методов передаваемого объекта, начинающиеся с сивола нижнего подчеркивания. На основе этих методов создаются два колбека _Before_ и _After_. Дополнить объект `$.TableEdid.callbacks` своим собственным событием можно без особого труда. Для этого можно использовать следующий код:
+```javascript
+Object.defineProperties($.TableEdid.callbacks, {
+    _myCustomAction: {
+        value: []
+    },
+    myCustomAction: {
+        get: function() {
+            return this._myCustomAction;
+        },
+        set: function( callback ) {
+            if ( typeof callback == 'function' ) {
+                this._myCustomAction.push(callback);
+            }
+            else if( Array.isArray(callback) && callback.length > 1 && typeof callback[0] == 'function' ) {
+                this[method + 'After'].splice( callback[1], 0, callback[0] );
+            }
+        }
+    },
+});
+```
+Код выше, создает колбек `myCustomAction`, который можно будет вызвать из любого метода в объекте `$.TableEdid.plugin` или другого колбека.
