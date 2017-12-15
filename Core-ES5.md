@@ -181,6 +181,23 @@ $.TableEdid.callbacks.methodFooBefore = function(obj) {
 ```
 Поскольку объекты в яваскрипте имеют ссылочный тип, объект `tmp` успешно изменяется функцией обратного вызова и теперь `console.log(tmp.property)` выведет **awesome**. Минусом такого поведения может быть сложно-запутанный код, поведение которого отследить будет очень сложно.
 
+#### doMethod:
+```javascript
+doMethod: function( method, args ) {
+    if( ! this[ method ] ) return;
+    var name = method.charAt(0) == '_' ? method.substring(1) : method;
+    this.doAction( name + 'Before', args );
+    if(this[name + 'Before'] && typeof this[name + 'Before'] == 'function' && this[name + 'Before'](args) == true || !this[name + 'Before']) {
+        var result = this[ method ].call( this, args );
+    }
+    if(this[name + 'After'] && typeof this[name + 'After'] == 'function')
+        this[name + 'After'](args);
+    this.doAction( name + 'After', args );
+    if( result ) return result;
+}
+```
+**doMethod** - выполняет вызов метода из объекта `plugin` по имени и добавляет в вызов установленные колбеки. Параметры для выполняемого метода следует передавать по ссылке. Подробному описанию метода посвящена отдельная [статья](https://github.com/AntonRzevskiy/TableEdit/wiki/doMethod-&-doAction).
+
 #### init:
 ```javascript
 init: function( selector ) {
@@ -199,11 +216,13 @@ init: function( selector ) {
 **init** - инициализирует работу плагина, можно сказать, что с него начинается работа. Метод подгружает массив `$.TableEdid.init`, о котором говорилось выше и поочередно вызывает функции находящиеся в нем. Контекстом выполнения для функций устанавливается объект `$.TableEdid.plugin`, также передаются три аргумента - _селектор_ (контекст вызова функции `$.fn.tableEdid`), _ссылка на массив_ `$.TableEdid.init` и _индекс_ приоритета.
 
 ### Предустановленные методы объекта "callbacks"
+
 Объект **callbacks** имеет один предустановленный метод **refresh**, который обходит объект переданный в вызов функции или `$.TableEdid.plugin` для установки возможных колбеков.
+
 #### refresh:
 ```javascript
-refresh: function( object ) {
     var obj = object || $.TableEdid.plugin;
+    var recent = [];
     for( var method in obj ) {
         if( method.charAt(0) == '_' && typeof obj[method] == 'function' ) {
             if(! $.TableEdid.callbacks[method + 'Before'] ) {
@@ -228,6 +247,7 @@ refresh: function( object ) {
                             }
                         }
                     });
+                    recent.push( method.substring(1) + 'Before' );
                 })(method);
             }
             if(! $.TableEdid.callbacks[method + 'After'] ) {
@@ -252,7 +272,16 @@ refresh: function( object ) {
                             }
                         }
                     });
+                    recent.push( method.substring(1) + 'After' );
                 })(method);
+            }
+        }
+    }
+    return {
+        recent: recent,
+        eachCallback: function( fn, context ) {
+            for( var i = 0, length = this.recent.length; i < length; i++ ) {
+                fn.call((context || this), this.recent[i]);
             }
         }
     }
@@ -280,3 +309,28 @@ Object.defineProperties($.TableEdid.callbacks, {
 });
 ```
 Код выше, создает колбек `myCustomAction`, который можно будет вызвать из любого метода в объекте `$.TableEdid.plugin` или другого колбека.
+
+Метод _refresh_ возвращает объект:
+* **recent** - содержит массив последних добавленных колбеков.
+* **eachCallback** - функция перебирающая новые колбеки. В качестве параметра принимает функцию обратного вызова для каждого колбека. Например:
+```javascript
+$.TableEdid.plugin = {
+    _methodFoo: function( params ) {
+        return params.foo;
+    },
+    _methodBar: function( params ) {
+        return params.bar;
+    },
+};
+
+$.TableEdid.callbacks.refresh().eachCallback(function(callback){
+    console.log( callback );
+});
+```
+Этот пример выведет в консоль:
+```
+methodFooBefore
+methodFooAfter
+methodBarBefore
+methodBarAfter
+```
