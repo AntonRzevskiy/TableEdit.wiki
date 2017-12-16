@@ -87,3 +87,95 @@ jQuery('#table').tableEdid({
 <hr></details>
 
 Свойства, названия которых заканчиваются на ..._Elements_ будут использованы функцией [jQuery.html()](http://api.jquery.com/html/) при построении таблицы, следует учитывать это.
+
+## API Функции
+
+Каждый вызов `$.fn.tableEdid()` возвращает:
+* для jQuery объектов - контекст для возможности продления цепочки.
+* для массивов - доработанный массив функцией (аналог свойства `$.TableEdid.localPlugin.dataTableArray`)
+
+Метод `$.TableEdid.callbacks.refresh()` возвращает объект:
+* _recent_ - свойство содержит массив имен, только что добавленных колбеков.
+* _eachCallback_ - метод, принимает функцию для перебора массива _recent_.
+
+## Колбеки
+
+Колбеки являются основным средством для надстройки плагина jQuery.tableEdid. Они делятся на две логических группы:
+1. Закрепленные - колбеки добавленные в объект `$.TableEdid.callbacks`, применимы для всех таблиц.
+2. Временные - колбеки переданные в вызов функции `$.fn.tableEdid()`.
+
+#### Примечание:
+**Закрепленных колбеков** может быть неограниченное количество с одинаковым именем, так как, они хранятся в массиве и вызываются поочередно. **Временный колбек** может быть только один.
+
+#### Список колбеков
+
+| имя | параметры* |
+|---|---|
+| createTableManagerBefore | selector |
+| createTableManagerAfter | selector |
+| defineTypeBefore | selector |
+| defineTypeAfter | selector |
+| compileTableBefore | undefined |
+| compileTableAfter | undefined |
+| createHeaderBefore | $tr, tableHead |
+| createHeaderAfter | $tr, tableHead |
+| setMatrixBefore | $td, col, colIndex, row, rowIndex |
+| setMatrixAfter | $td, col, colIndex, row, rowIndex |
+| createRowControlsBefore | $tr, tableHead |
+| createRowControlsAfter | $tr, tableHead |
+| createTopControlsBefore | $tr |
+| createTopControlsAfter | $tr |
+| addStubBefore | $tr |
+| addStubAfter | $tr |
+| createBottomControlsBefore | $tr |
+| createBottomControlsAfter | $tr |
+| addTableBefore | selector |
+| addTableAfter | selector |
+| defineOutputConteinerBefore | selector |
+| defineOutputConteinerAfter | selector |
+| defineOutputMethodBefore | method |
+| defineOutputMethodAfter | method |
+| eventsBindBefore | undefined |
+| eventsBindAfter | undefined |
+| cellConfigurationBefore | $td, settings |
+| cellConfigurationAfter | $td, settings |
+| createRowBefore | $tr, index, row |
+| createRowAfter | $tr, index, row |
+| createCellBefore | $tr, $td, row, rowIndex, col, colIndex |
+| createCellAfter | $tr, $td, row, rowIndex, col, colIndex |
+| convertTableToArrayBefore | cell, row, rows, search, selector |
+| convertTableToArrayAfter | cell, row, rows, search, selector |
+| getSettingsFromCellBefore | $element, settings |
+| getSettingsFromCellAfter | $element, settings |
+| cellEditingStartBefore | $menuContainer, $menuContent, $menuCss, $target, $targetContent, $targetCss, event, targetOffset |
+| cellEditingStartAfter | $menuContainer, $menuContent, $menuCss, $target, $targetContent, $targetCss, event, targetOffset |
+| cellEditingStopBefore | $target, event, formElement, newValue |
+| cellEditingStopAfter | $target, event, formElement, newValue |
+| saveBackCellBefore | rowIndex, colIndex, saving, newValue |
+| saveBackCellAfter | rowIndex, colIndex, saving, newValue |
+| changeBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| changeAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| handleContractionBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| handleContractionAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| defaultValueNewCellBefore | {} |
+| defaultValueNewCellAfter | {} |
+| getFrontRowBefore | rowIndex, $tr |
+| getFrontRowAfter | rowIndex, $tr |
+| getFrontCellBefore | row, $td, col |
+| getFrontCellAfter | row, $td, col |
+| handleStretchingBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| handleStretchingAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| emptyCellBefore | {} |
+| emptyCellAfter | {} |
+| handleValueChangingBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| handleValueChangingAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
+| addNewRowBefore | count, scene, direction, checkedRow, newRow, shiftIndex |
+| addNewRowAfter | count, scene, direction, checkedRow, newRow, shiftIndex |
+| correctCellBefore | rowIndex, colIndex, correct, property |
+| correctCellAfter | rowIndex, colIndex, correct, property |
+| addNewColBefore | count, scene, part, rowIndex, checkedCell, newCol |
+| addNewColAfter | count, scene, part, rowIndex, checkedCell, newCol |
+| deleteColBefore | $tr, checkedCell, count, part, pullOutIndex, rowIndex, scene |
+| deleteColAfter | $tr, checkedCell, count, part, pullOutIndex, rowIndex, scene |
+| deleteRowBefore | count, direction, nextRow, pullOutIndex, pullOutRow, scene |
+| deleteRowAfter | count, direction, nextRow, pullOutIndex, pullOutRow, scene |
