@@ -31,11 +31,11 @@ tables.TableEdit();
 ```
 var table = [ // Массив таблицы
     [ // Строка
-        {"value":"head 1"}, {"value":"head 2"}, {"value":"head 3","settings":{"class":"danger"}} // Ячейки
+        {"val":"value 1"}, {"val":"value 2"}, {"val":"value 3","settings":{"class":"danger"}} // Ячейки
     ],
-    [ {"value":"value"}, {"value":"value"}, {"value":"value","settings":{"class":"warning"}} ],
-    [ {"value":"value"}, {"value":"value"}, {"value":"value","settings":{"class":"warning"}} ],
-    [ {"value":"value"}, {"value":"value"}, {"value":"value","settings":{"class":"warning"}} ]
+    [ {"val":"value"}, {"val":"value"}, {"val":"value","settings":{"class":"warning"}} ],
+    [ {"val":"value"}, {"val":"value"}, {"val":"value","settings":{"class":"warning"}} ],
+    [ {"val":"value"}, {"val":"value"}, {"val":"value","settings":{"class":"warning"}} ]
 ];
 ```
 Для такой таблицы можно также использовать вызов по цепочке:
@@ -107,75 +107,3 @@ jQuery('#table').TableEdit({
 #### Примечание:
 **Закрепленных колбеков** может быть неограниченное количество с одинаковым именем, так как, они хранятся в массиве и вызываются поочередно. **Временный колбек** может быть только один.
 
-#### Список колбеков
-
-| имя | параметры* |
-|---|---|
-| createTableManagerBefore | selector |
-| createTableManagerAfter | selector |
-| defineTypeBefore | selector |
-| defineTypeAfter | selector |
-| compileTableBefore | undefined |
-| compileTableAfter | undefined |
-| createHeaderBefore | $tr, tableHead |
-| createHeaderAfter | $tr, tableHead |
-| setMatrixBefore | $td, col, colIndex, row, rowIndex |
-| setMatrixAfter | $td, col, colIndex, row, rowIndex |
-| createRowControlsBefore | $tr, tableHead |
-| createRowControlsAfter | $tr, tableHead |
-| createTopControlsBefore | $tr |
-| createTopControlsAfter | $tr |
-| addStubBefore | $tr |
-| addStubAfter | $tr |
-| createBottomControlsBefore | $tr |
-| createBottomControlsAfter | $tr |
-| addTableBefore | selector |
-| addTableAfter | selector |
-| defineOutputConteinerBefore | selector |
-| defineOutputConteinerAfter | selector |
-| defineOutputMethodBefore | method |
-| defineOutputMethodAfter | method |
-| eventsBindBefore | undefined |
-| eventsBindAfter | undefined |
-| cellConfigurationBefore | $td, settings |
-| cellConfigurationAfter | $td, settings |
-| createRowBefore | $tr, index, row |
-| createRowAfter | $tr, index, row |
-| createCellBefore | $tr, $td, row, rowIndex, col, colIndex |
-| createCellAfter | $tr, $td, row, rowIndex, col, colIndex |
-| convertTableToArrayBefore | cell, row, rows, search, selector |
-| convertTableToArrayAfter | cell, row, rows, search, selector |
-| getSettingsFromCellBefore | $element, settings |
-| getSettingsFromCellAfter | $element, settings |
-| cellEditingStartBefore | $menuContainer, $menuContent, $menuCss, $target, $targetContent, $targetCss, event, targetOffset |
-| cellEditingStartAfter | $menuContainer, $menuContent, $menuCss, $target, $targetContent, $targetCss, event, targetOffset |
-| cellEditingStopBefore | $target, event, formElement, newValue |
-| cellEditingStopAfter | $target, event, formElement, newValue |
-| saveBackCellBefore | rowIndex, colIndex, saving, newValue |
-| saveBackCellAfter | rowIndex, colIndex, saving, newValue |
-| changeBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| changeAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| handleContractionBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| handleContractionAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| defaultValueNewCellBefore | {} |
-| defaultValueNewCellAfter | {} |
-| getFrontRowBefore | rowIndex, $tr |
-| getFrontRowAfter | rowIndex, $tr |
-| getFrontCellBefore | row, $td, col |
-| getFrontCellAfter | row, $td, col |
-| handleStretchingBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| handleStretchingAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| emptyCellBefore | {} |
-| emptyCellAfter | {} |
-| handleValueChangingBefore | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| handleValueChangingAfter | rowIndex, colIndex, cell, newData, getTune, isStretched, adding, remove, stretchError |
-| addNewRowBefore | count, scene, direction, checkedRow, newRow, shiftIndex |
-| addNewRowAfter | count, scene, direction, checkedRow, newRow, shiftIndex |
-| correctCellBefore | rowIndex, colIndex, correct, property |
-| correctCellAfter | rowIndex, colIndex, correct, property |
-| addNewColBefore | count, scene, part, rowIndex, checkedCell, newCol |
-| addNewColAfter | count, scene, part, rowIndex, checkedCell, newCol |
-| deleteColBefore | $tr, checkedCell, count, part, pullOutIndex, rowIndex, scene |
-| deleteColAfter | $tr, checkedCell, count, part, pullOutIndex, rowIndex, scene |
-| deleteRowBefore | count, direction, nextRow, pullOutIndex, pullOutRow, scene |
-| deleteRowAfter | count, direction, nextRow, pullOutIndex, pullOutRow, scene |
