@@ -1,4 +1,4 @@
-Эта статья посвящена детальному описанию двух методов из объекта `jQuery.TableEdid.plugin` - **doMethod** и **doAction**. Что бы легче разобраться о чем пойдет речь, предлагаю проанализировать ход моих мыслей и взглянуть на [pattern.js](https://github.com/AntonRzevskiy/TableEdit/blob/master/docs/pattern.js).
+Эта статья посвящена детальному описанию двух методов из объекта `jQuery.TableEdit.plugin` - **doMethod** и **doAction**. Что бы легче разобраться о чем пойдет речь, предлагаю проанализировать ход моих мыслей и взглянуть на [pattern.js](https://github.com/AntonRzevskiy/TableEdit/blob/master/docs/pattern.js).
 
 Самый актуальный функциональный каркас под номером 3, выглядит ужасающе:
 ```javascript
@@ -44,9 +44,9 @@ _method: function() {
 
 # doMethod
 
-Вызов метода из объекта `jQuery.TableEdid.plugin` теперь возможен через `doMethod("_methodName", params)`. Метод _doMethod_ берет на себя трудности, которые возникали при написании кода обычным путем. Такой вызов не требует помещения инструкций для вызова колбеков непосредственно во внутрь метода. Для наглядности рассмотрим два примера кода, первый вызов расширяемого метода обычным путем, второй через doMethod.
+Вызов метода из объекта `jQuery.TableEdit.plugin` теперь возможен через `doMethod("_methodName", params)`. Метод _doMethod_ берет на себя трудности, которые возникали при написании кода обычным путем. Такой вызов не требует помещения инструкций для вызова колбеков непосредственно во внутрь метода. Для наглядности рассмотрим два примера кода, первый вызов расширяемого метода обычным путем, второй через doMethod.
 ```javascript
-$.TableEdid.plugin = {
+$.TableEdit.plugin = {
 
     _extensible: function( value ) {
         var name = 'extensible',
@@ -63,19 +63,19 @@ $.TableEdid.plugin = {
 
 };
 
-$.TableEdid.callbacks.refresh();
+$.TableEdit.callbacks.refresh();
 
-$.TableEdid.callbacks.extensibleAfter = function( params ) {
+$.TableEdit.callbacks.extensibleAfter = function( params ) {
     if( params.value > 6 ) params.value = 1;
     return true;
 };
 
-console.log( $.TableEdid.plugin._extensible( 1 ) ); // 6
-console.log( $.TableEdid.plugin._extensible( 5 ) ); // 1
+console.log( $.TableEdit.plugin._extensible( 1 ) ); // 6
+console.log( $.TableEdit.plugin._extensible( 5 ) ); // 1
 ```
 Согласитесь, для метода выполняющего такие простые действия слишком громоздкий код в котором легко запутаться и ошибиться. Теперь перепишем этот код используя doMethod:
 ```javascript
-$.TableEdid.plugin = {
+$.TableEdit.plugin = {
 
     _extensible: function( params ) {
         return params.value += 5;
@@ -83,14 +83,14 @@ $.TableEdid.plugin = {
 
 };
 
-$.TableEdid.callbacks.refresh();
+$.TableEdit.callbacks.refresh();
 
-$.TableEdid.callbacks.extensibleAfter = function( params ) {
+$.TableEdit.callbacks.extensibleAfter = function( params ) {
     if( params.value > 6 ) params.value = 1;
     return true;
 };
 
-console.log( $.TableEdid.plugin.doMethod("_extensible", {value: 1}); // 6
-console.log( $.TableEdid.plugin.doMethod("_extensible", {value: 5}); // 1
+console.log( $.TableEdit.plugin.doMethod("_extensible", {value: 1}); // 6
+console.log( $.TableEdit.plugin.doMethod("_extensible", {value: 5}); // 1
 ```
 Этот пример демонстрирует лаконичный подход к написанию расширяемых методов. doMethod принимает два аргумента, первый - название метода, второй - аргументы (обязательно ссылочный тип).
