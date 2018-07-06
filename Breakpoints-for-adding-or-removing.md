@@ -8,7 +8,7 @@
 Эти четыре метода имеют по два [колбека](https://github.com/AntonRzevskiy/TableEdit/wiki/Core-ES5#doaction) для каждого, но самым значимым для них является `...Before`. Выполнение каждого из четырех методов можно отменить изменив свойство `.condition`, назначив ему значение `false`. Например, следующий код прерывает добавление столбца если их суммарное количество в таблице превышает 5.
 
 ```javascript
-$.TableEdid.callbacks.addNewColumnBefore = function( obj ) {
+$.TableEdit.callbacks.addNewColumnBefore = function( obj ) {
     if( this._numberOfColumns > 5 ) obj.condition = false;
     return true;
 };
@@ -19,7 +19,7 @@ $.TableEdid.callbacks.addNewColumnBefore = function( obj ) {
 Главным преимуществом прерывания является возможность асинхронно обработать действие на сервере и в зависимости от ответа продолжить или отменить его. Например, следующий код получает новую строку с сервера.
 
 ```javascript
-$.TableEdid.callbacks.addNewRowBefore = function( obj ) {
+$.TableEdit.callbacks.addNewRowBefore = function( obj ) {
     obj.condition = false;
     $.ajax({
         "url": "myurl.php",
